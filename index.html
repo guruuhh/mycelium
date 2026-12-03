@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mycelium Collimator — Bioluminescent Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-screen 2D Canvas (renders animated menu forest & active gameplay) -->
+    <canvas id="game-canvas" aria-label="Mycelium Collimator Game Canvas"></canvas>
+
+    <!-- Subtle ambient vignette overlay -->
+    <div class="vignette-overlay" aria-hidden="true"></div>
+
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <section id="screen-menu" class="screen screen--active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="logo-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="emblem-svg">
+            <defs>
+              <radialGradient id="emblemGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.9" />
+                <stop offset="55%" stop-color="#38f99a" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#b5179e" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="url(#emblemGlow)" />
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#00f5d4" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7" />
+            <circle cx="60" cy="60" r="28" fill="none" stroke="#b5179e" stroke-width="1.5" opacity="0.8" />
+            <path d="M22 60 L54 44 L68 76 L98 60" fill="none" stroke="#00f5d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M22 52 L54 36 L68 68 L98 52" fill="none" stroke="#38f99a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+            <path d="M22 68 L54 52 L68 84 L98 68" fill="none" stroke="#4cc9f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+            <circle cx="54" cy="44" r="4" fill="#fff" />
+            <circle cx="68" cy="76" r="4" fill="#fff" />
+            <circle cx="98" cy="60" r="5" fill="#38f99a" />
+          </svg>
+        </div>
+
+        <p class="eyebrow">Subterranean Bioluminescent Puzzle</p>
+        <h1 class="game-title">Mycelium Collimator</h1>
+        <p class="game-subtitle">
+          Channel parallel sporelight rays across living crystal bumpers and illuminate the ancient apertures.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-glow"></span>
+            <span>Play Game</span>
+          </button>
+          <div class="menu-secondary-row">
+            <button id="btn-how-to-play" class="btn btn-secondary" type="button">How to Play</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">Settings</button>
+          </div>
+        </div>
+
+        <div class="menu-footer-note">
+          <span>Controls: Drag &amp; Rotate Crystal Bumpers · Aim Collimator · Keyboard Fine-Tune</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="levels-container glass-panel">
+        <header class="panel-header">
+          <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">
+            &larr; Main Menu
+          </button>
+          <div>
+            <p class="eyebrow">Select Cavern Sector</p>
+            <h2 class="panel-title">Level Selection</h2>
+          </div>
+          <div class="spacer"></div>
+        </header>
+
+        <div id="level-cards-grid" class="level-cards-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY HUD ==================== -->
+    <section id="screen-hud" class="hud-layer" aria-label="Gameplay HUD">
+      <header class="hud-top">
+        <div class="hud-group hud-left">
+          <button id="btn-hud-levels" class="btn btn-icon" type="button" title="Level Select" aria-label="Level Select">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M4 6h7v5H4V6zm9 0h7v5h-7V6zM4 13h7v5H4v-5zm9 0h7v5h-7v-5z" fill="currentColor"/></svg>
+          </button>
+          <div class="level-badge">
+            <span id="hud-level-tag" class="level-tag">LEVEL 1</span>
+            <h2 id="hud-level-name" class="level-name">Fungal Training Grounds</h2>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-stat" id="hud-timer-box">
+            <span class="stat-label" id="hud-timer-label">TIME</span>
+            <span id="hud-timer-value" class="stat-value">00:00</span>
+          </div>
+
+          <div class="hud-stat hud-alignment">
+            <span class="stat-label">APERTURE LOCK</span>
+            <div class="alignment-row">
+              <div id="hud-beam-pips" class="beam-pips" aria-label="Aligned beams">
+                <span class="beam-pip"></span>
+                <span class="beam-pip"></span>
+                <span class="beam-pip"></span>
+              </div>
+              <span id="hud-progress-text" class="stat-value stat-value--sm">0 / 3</span>
+            </div>
+            <div class="lock-bar-track">
+              <div id="hud-lock-bar" class="lock-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-stat">
+            <span class="stat-label">REFLECTIONS</span>
+            <span id="hud-bounce-info" class="stat-value stat-value--sm">Min 1</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button id="btn-hud-mute" class="btn btn-icon" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" class="icon-svg"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/></svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" class="icon-svg hidden"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-hud-restart" class="btn btn-icon" type="button" title="Restart Level (R)" aria-label="Restart Level">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-hud-pause" class="btn btn-icon" type="button" title="Pause (Space / Esc)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" class="icon-svg"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tutorial / Feedback Strip -->
+      <div id="hud-feedback-banner" class="hud-feedback-banner">
+        <span class="feedback-dot"></span>
+        <span id="hud-feedback-text">Drag the Collimator ring to aim parallel beams.</span>
+      </div>
+
+      <!-- Bottom Fine-Tune Controls -->
+      <footer class="hud-bottom">
+        <div class="selection-controls glass-pill">
+          <span id="hud-selected-label" class="selected-label">Selected: Collimator</span>
+          <div class="nudge-buttons">
+            <button id="btn-rotate-ccw" class="btn btn-chip" type="button" title="Rotate Counter-Clockwise (Q / Left)">&#8634; -2&deg;</button>
+            <button id="btn-rotate-cw" class="btn btn-chip" type="button" title="Rotate Clockwise (E / Right)">+2&deg; &#8635;</button>
+          </div>
+          <span class="control-hint desktop-only">Drag body to move &middot; Drag end-nodes to rotate &middot; Scroll/Q/E fine-tune</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+    <section id="modal-howto" class="screen modal-backdrop" aria-label="How to Play">
+      <div class="modal-card glass-panel">
+        <header class="modal-header">
+          <h2 class="panel-title">How to Play</h2>
+          <button id="btn-howto-close" class="btn btn-icon btn-sm" type="button" aria-label="Close">&times;</button>
+        </header>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-badge cyan">1</div>
+            <div>
+              <h3>Aim the Hyphae Collimator</h3>
+              <p>Click and drag the glowing collimator ring on the left (or use <strong>Arrow Keys / Q &amp; E</strong>) to steer all parallel sporelight beams.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge green">2</div>
+            <div>
+              <h3>Bounce Off Crystal Bumpers</h3>
+              <p>Drag a movable bumper's <strong>center crystal</strong> to reposition it, and drag its <strong>outer end-grips</strong> (or scroll) to angle reflections.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge purple">3</div>
+            <div>
+              <h3>Indirect Reflections Only</h3>
+              <p>Beams must enter the Target Aperture after the required number of bounces. Direct beams are rejected by the aperture shield.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge amber">4</div>
+            <div>
+              <h3>Avoid Dormant Spores</h3>
+              <p>Dormant spore clusters absorb your rays on contact. In <strong>Level 2</strong>, watch for patrolling spore hazards and beat the countdown!</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-howto-ok" class="btn btn-primary" type="button">Got It</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: SETTINGS ==================== -->
+    <section id="modal-settings" class="screen modal-backdrop" aria-label="Settings">
+      <div class="modal-card glass-panel modal-card--sm">
+        <header class="modal-header">
+          <h2 class="panel-title">Settings</h2>
+          <button id="btn-settings-close" class="btn btn-icon btn-sm" type="button" aria-label="Close">&times;</button>
+        </header>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound &amp; Atmospheric Music</span>
+            <input id="toggle-audio" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="slider-volume" type="range" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row">
+            <span>Show Reflection Guides</span>
+            <input id="toggle-guides" type="checkbox" checked />
+          </label>
+          <div class="setting-row setting-row--danger">
+            <span>Reset Saved Progress</span>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-settings-ok" class="btn btn-primary" type="button">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: PAUSE ==================== -->
+    <section id="screen-pause" class="screen modal-backdrop" aria-label="Paused">
+      <div class="modal-card glass-panel modal-card--sm">
+        <p class="eyebrow">Collimator Suspended</p>
+        <h2 class="panel-title">Game Paused</h2>
+        <div class="modal-stack-actions">
+          <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-pause-howto" class="btn btn-secondary" type="button">How to Play</button>
+          <button id="btn-pause-levels" class="btn btn-secondary" type="button">Level Select</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: VICTORY ==================== -->
+    <section id="screen-victory" class="screen modal-backdrop" aria-label="Level Complete">
+      <div class="modal-card glass-panel victory-card">
+        <div class="victory-crest" aria-hidden="true">&#10022;</div>
+        <p class="eyebrow" id="victory-eyebrow">Aperture Resonance Achieved</p>
+        <h2 class="panel-title" id="victory-title">Level Complete!</h2>
+        <p class="victory-message" id="victory-message">
+          All parallel sporelight rays synchronized into the target aperture.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="victory-score" class="stat-big">1,250</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TIME</span>
+            <span id="victory-time" class="stat-big">00:24</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BOUNCES</span>
+            <span id="victory-bounces" class="stat-big">2</span>
+          </div>
+        </div>
+
+        <div class="modal-stack-actions">
+          <button id="btn-victory-next" class="btn btn-primary" type="button">Next Level &rarr;</button>
+          <div class="menu-secondary-row">
+            <button id="btn-victory-replay" class="btn btn-secondary" type="button">Replay</button>
+            <button id="btn-victory-levels" class="btn btn-secondary" type="button">Levels</button>
+          </div>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: GAME OVER ==================== -->
+    <section id="screen-gameover" class="screen modal-backdrop" aria-label="Game Over">
+      <div class="modal-card glass-panel gameover-card">
+        <div class="gameover-crest" aria-hidden="true">&#9888;</div>
+        <p class="eyebrow eyebrow--danger">Bioluminescent Surge Depleted</p>
+        <h2 class="panel-title">Signal Lost</h2>
+        <p class="victory-message">
+          The countdown expired before the parallel beams could stabilize inside the deep mycelium aperture.
+        </p>
+        <div class="modal-stack-actions">
+          <button id="btn-gameover-retry" class="btn btn-primary" type="button">Retry Level</button>
+          <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Select</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modular Game Scripts (compatible with both file:// and HTTP servers) -->
+  <script src="js/audio.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
