@@ -225,6 +225,12 @@ body {
   transform: translateY(1px) scale(0.985);
 }
 
+.btn:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--neon-amber);
+  outline-offset: 3px;
+}
+
 .btn-lg {
   padding: 15px 24px;
   font-size: 1.08rem;
