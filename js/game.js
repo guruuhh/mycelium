@@ -47,7 +47,20 @@
       this.showScreen("menu");
 
       this._loop = this._loop.bind(this);
+      this.framePending = true;
       requestAnimationFrame(this._loop);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          this.keysDown.clear();
+          if (this.screen === "gameplay") this.togglePause();
+          return;
+        }
+        this.lastFrameTime = performance.now();
+        if (!this.framePending) {
+          this.framePending = true;
+          requestAnimationFrame(this._loop);
+        }
+      });
     }
 
     _cacheDom() {
@@ -672,6 +685,7 @@
     }
 
     _loop(now) {
+      this.framePending = false;
       const rawDt = (now - this.lastFrameTime) / 1000;
       this.lastFrameTime = now;
       const dt = Math.min(rawDt, 0.05);
@@ -697,7 +711,10 @@
         victoryAnim: this.inVictoryAnim
       });
 
-      requestAnimationFrame(this._loop);
+      if (!document.hidden) {
+        this.framePending = true;
+        requestAnimationFrame(this._loop);
+      }
     }
 
     _updateGameplay(dt, nowMs) {
