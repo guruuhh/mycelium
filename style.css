@@ -874,6 +874,17 @@ input:focus-visible {
   }
 }
 
+@media (max-height: 720px) {
+  .screen {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .screen > .glass-panel {
+    margin-block: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
