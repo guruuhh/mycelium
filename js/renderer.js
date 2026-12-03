@@ -92,9 +92,10 @@
     }
 
     updateParticles(dt) {
+      const time = performance.now() * 0.001;
       for (let i = 0; i < this.ambientSpores.length; i++) {
         const p = this.ambientSpores[i];
-        p.x += (p.vx + Math.sin(p.phase + performance.now() * 0.001) * 6) * dt;
+        p.x += (p.vx + Math.sin(p.phase + time) * 6) * dt;
         p.y += p.vy * dt;
         if (p.y < -20) {
           p.y = Physics.WORLD_HEIGHT + 20;
