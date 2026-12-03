@@ -4,6 +4,7 @@
   const Physics = global.MyceliumPhysics;
   const Levels = global.MyceliumLevels;
   const Audio = global.MyceliumAudio;
+  const GUIDES_STORAGE_KEY = "mycelium_collimator_guides_v1";
 
   class MyceliumGame {
     constructor(canvas) {
@@ -12,7 +13,7 @@
 
       this.screen = "menu"; // menu | levels | gameplay | paused | victory | gameover
       this.returnModalScreen = "menu";
-      this.showGuides = true;
+      this.showGuides = this._loadGuidePreference();
 
       this.level = null;
       this.trace = null;
@@ -133,8 +134,14 @@
       this.el.sliderVolume.addEventListener("input", (e) => {
         Audio.setVolume(Number(e.target.value) / 100);
       });
+      this.el.toggleGuides.checked = this.showGuides;
       this.el.toggleGuides.addEventListener("change", (e) => {
         this.showGuides = Boolean(e.target.checked);
+        try {
+          localStorage.setItem(GUIDES_STORAGE_KEY, String(this.showGuides));
+        } catch (_) {
+          // Settings remain usable when browser storage is unavailable.
+        }
       });
 
       // HUD Buttons
@@ -196,6 +203,14 @@
       this.el.iconSoundOn.classList.toggle("hidden", !on);
       this.el.iconSoundOff.classList.toggle("hidden", on);
       if (this.el.toggleAudio) this.el.toggleAudio.checked = on;
+    }
+
+    _loadGuidePreference() {
+      try {
+        return localStorage.getItem(GUIDES_STORAGE_KEY) !== "false";
+      } catch (_) {
+        return true;
+      }
     }
 
     showScreen(name) {
