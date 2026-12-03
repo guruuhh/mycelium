@@ -463,6 +463,11 @@
       window.addEventListener("keyup", (e) => {
         this.keysDown.delete(e.key.toLowerCase());
       });
+      window.addEventListener("blur", () => {
+        this.keysDown.clear();
+        this.dragState = null;
+        this.canvas.style.cursor = "default";
+      });
     }
 
     _cycleSelection() {
