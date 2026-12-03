@@ -874,6 +874,38 @@ input:focus-visible {
   }
 }
 
+@media (max-width: 480px) {
+  .hud-top,
+  .hud-group {
+    gap: 6px;
+  }
+
+  .level-badge {
+    max-width: calc(100vw - 150px);
+  }
+
+  .level-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hud-center {
+    flex-wrap: wrap;
+  }
+
+  .hud-feedback-banner {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .selection-controls {
+    border-radius: 16px;
+    max-width: 100%;
+    padding: 8px 12px;
+  }
+}
+
 @media (max-height: 720px) {
   .screen {
     align-items: flex-start;
