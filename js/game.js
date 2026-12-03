@@ -262,6 +262,10 @@
       if (activeScreen) {
         activeScreen.classList.add("screen--active");
         activeScreen.setAttribute("aria-hidden", "false");
+        const firstControl = activeScreen.querySelector("button:not(:disabled)");
+        if (firstControl) firstControl.focus();
+      } else if (name === "gameplay") {
+        document.getElementById("btn-hud-pause").focus();
       }
     }
 
@@ -485,16 +489,18 @@
 
     _bindKeyboardEvents() {
       window.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
         const target = e.target;
-        if (
-          target &&
-          (target.isContentEditable ||
-            /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName) ||
-            (target.closest && target.closest("button")))
-        ) {
+        const isEditable = target && (
+          target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+        );
+        const isButton = target && (
+          target.tagName === "BUTTON" || (target.closest && target.closest("button"))
+        );
+        const movementKey = /^( |arrow(left|right|up|down)|[wasdqe])$/.test(key);
+        if ((isEditable && key !== "escape") || (isButton && movementKey)) {
           return;
         }
-        const key = e.key.toLowerCase();
         this.keysDown.add(key);
         if (e.repeat) return;
 
