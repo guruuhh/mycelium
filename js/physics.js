@@ -296,6 +296,10 @@
         });
 
         if (kind === "bumper") {
+          if (bounces >= MAX_BOUNCES) {
+            endReason = "maxBounces";
+            break;
+          }
           bounces += 1;
           const dot = dx * hit.nx + dy * hit.ny;
           const rx = dx - 2 * dot * hit.nx;
