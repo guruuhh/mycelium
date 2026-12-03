@@ -192,9 +192,29 @@
       const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
       if (!raw) return getDefaultProgress();
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return getDefaultProgress();
+      }
+      const savedStats = parsed.stats && typeof parsed.stats === "object" && !Array.isArray(parsed.stats)
+        ? parsed.stats
+        : {};
+      const stats = {};
+      LEVELS.forEach((level) => {
+        const saved = savedStats[level.id];
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
+        const bestScore = Number(saved.bestScore);
+        const bestTime = saved.bestTime === null ? null : Number(saved.bestTime);
+        stats[level.id] = {
+          completed: saved.completed === true,
+          bestScore: Number.isFinite(bestScore) ? Math.max(0, bestScore) : 0,
+          bestTime: bestTime === null || (Number.isFinite(bestTime) && bestTime >= 0)
+            ? bestTime
+            : null
+        };
+      });
       return {
         unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedLevel) || 1)),
-        stats: parsed.stats && typeof parsed.stats === "object" ? parsed.stats : {}
+        stats
       };
     } catch (_) {
       return getDefaultProgress();
