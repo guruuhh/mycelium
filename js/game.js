@@ -514,10 +514,15 @@
     }
 
     _moveBumperTo(bumper, x, y) {
-      const pad = 42;
       const b = Physics.PLAY_BOUNDS;
-      let nx = Physics.clamp(x, b.minX + pad, b.maxX - pad);
-      let ny = Physics.clamp(y, b.minY + pad, b.maxY - pad);
+      const halfLength = bumper.length * 0.5;
+      const halfWidth = 12;
+      const padX = Math.abs(Math.cos(bumper.angle)) * halfLength
+        + Math.abs(Math.sin(bumper.angle)) * halfWidth;
+      const padY = Math.abs(Math.sin(bumper.angle)) * halfLength
+        + Math.abs(Math.cos(bumper.angle)) * halfWidth;
+      let nx = Physics.clamp(x, b.minX + padX, b.maxX - padX);
+      let ny = Physics.clamp(y, b.minY + padY, b.maxY - padY);
 
       // Keep clear of Collimator and Target centers
       const col = this.level.collimator;
@@ -536,8 +541,8 @@
         ny = tgt.y + Math.sin(ang) * 75;
       }
 
-      bumper.x = nx;
-      bumper.y = ny;
+      bumper.x = Physics.clamp(nx, b.minX + padX, b.maxX - padX);
+      bumper.y = Physics.clamp(ny, b.minY + padY, b.maxY - padY);
     }
 
     nudgeSelectedAngle(deltaRad) {
