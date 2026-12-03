@@ -229,35 +229,50 @@
         this.el.modalHowto,
         this.el.modalSettings
       ];
-      allScreens.forEach((s) => s.classList.remove("screen--active"));
+      allScreens.forEach((s) => {
+        s.classList.remove("screen--active");
+        s.setAttribute("aria-hidden", "true");
+      });
 
       const inPlayHud = name === "gameplay" || name === "paused";
       this.el.screenHud.classList.toggle("hud-layer--active", inPlayHud);
+      this.el.screenHud.setAttribute("aria-hidden", String(!inPlayHud));
 
-      if (name === "menu") this.el.screenMenu.classList.add("screen--active");
-      else if (name === "levels") this.el.screenLevels.classList.add("screen--active");
-      else if (name === "paused") this.el.screenPause.classList.add("screen--active");
-      else if (name === "victory") this.el.screenVictory.classList.add("screen--active");
-      else if (name === "gameover") this.el.screenGameover.classList.add("screen--active");
+      const activeScreen = {
+        menu: this.el.screenMenu,
+        levels: this.el.screenLevels,
+        paused: this.el.screenPause,
+        victory: this.el.screenVictory,
+        gameover: this.el.screenGameover
+      }[name];
+      if (activeScreen) {
+        activeScreen.classList.add("screen--active");
+        activeScreen.setAttribute("aria-hidden", "false");
+      }
     }
 
     openModal(modalName, returnTo) {
       this.returnModalScreen = returnTo;
       if (modalName === "howto") {
         this.el.modalHowto.classList.add("screen--active");
+        this.el.modalHowto.setAttribute("aria-hidden", "false");
       } else if (modalName === "settings") {
         this.el.modalSettings.classList.add("screen--active");
+        this.el.modalSettings.setAttribute("aria-hidden", "false");
       }
     }
 
     closeModal(modalName) {
       if (modalName === "howto") {
         this.el.modalHowto.classList.remove("screen--active");
+        this.el.modalHowto.setAttribute("aria-hidden", "true");
       } else if (modalName === "settings") {
         this.el.modalSettings.classList.remove("screen--active");
+        this.el.modalSettings.setAttribute("aria-hidden", "true");
       }
       if (this.returnModalScreen === "paused") {
         this.el.screenPause.classList.add("screen--active");
+        this.el.screenPause.setAttribute("aria-hidden", "false");
       }
     }
 
