@@ -121,6 +121,7 @@
       bindClick("btn-settings-close", () => this.closeModal("settings"));
       bindClick("btn-settings-ok", () => this.closeModal("settings"));
       bindClick("btn-reset-progress", () => {
+        if (!window.confirm("Reset all saved level progress and best scores?")) return;
         Levels.resetProgress();
         this.renderLevelCards();
       });
