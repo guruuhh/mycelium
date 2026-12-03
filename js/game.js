@@ -432,6 +432,7 @@
       window.addEventListener("keydown", (e) => {
         const key = e.key.toLowerCase();
         this.keysDown.add(key);
+        if (e.repeat) return;
 
         if (key === "m") {
           Audio.toggleMute();
