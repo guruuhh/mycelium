@@ -13,6 +13,7 @@
 
       this.screen = "menu"; // menu | levels | gameplay | paused | victory | gameover
       this.returnModalScreen = "menu";
+      this.modalReturnFocus = null;
       this.showGuides = this._loadGuidePreference();
 
       this.level = null;
@@ -253,12 +254,18 @@
 
     openModal(modalName, returnTo) {
       this.returnModalScreen = returnTo;
+      this.modalReturnFocus = document.activeElement;
+      let modal;
       if (modalName === "howto") {
-        this.el.modalHowto.classList.add("screen--active");
-        this.el.modalHowto.setAttribute("aria-hidden", "false");
+        modal = this.el.modalHowto;
       } else if (modalName === "settings") {
-        this.el.modalSettings.classList.add("screen--active");
-        this.el.modalSettings.setAttribute("aria-hidden", "false");
+        modal = this.el.modalSettings;
+      }
+      if (modal) {
+        modal.classList.add("screen--active");
+        modal.setAttribute("aria-hidden", "false");
+        const firstControl = modal.querySelector("button, input, [tabindex]:not([tabindex='-1'])");
+        if (firstControl) firstControl.focus();
       }
     }
 
@@ -274,6 +281,10 @@
         this.el.screenPause.classList.add("screen--active");
         this.el.screenPause.setAttribute("aria-hidden", "false");
       }
+      if (this.modalReturnFocus && this.modalReturnFocus.isConnected) {
+        this.modalReturnFocus.focus();
+      }
+      this.modalReturnFocus = null;
     }
 
     renderLevelCards() {
