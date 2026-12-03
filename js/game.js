@@ -449,6 +449,15 @@
           return;
         }
 
+        if (key === "escape" && this.el.modalHowto.classList.contains("screen--active")) {
+          this.closeModal("howto");
+          return;
+        }
+        if (key === "escape" && this.el.modalSettings.classList.contains("screen--active")) {
+          this.closeModal("settings");
+          return;
+        }
+
         if (key === "escape" || key === " ") {
           if (this.screen === "gameplay" || this.screen === "paused") {
             e.preventDefault();
