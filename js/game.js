@@ -430,6 +430,15 @@
 
     _bindKeyboardEvents() {
       window.addEventListener("keydown", (e) => {
+        const target = e.target;
+        if (
+          target &&
+          (target.isContentEditable ||
+            /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName) ||
+            (target.closest && target.closest("button")))
+        ) {
+          return;
+        }
         const key = e.key.toLowerCase();
         this.keysDown.add(key);
         if (e.repeat) return;
