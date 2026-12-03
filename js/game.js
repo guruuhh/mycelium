@@ -200,6 +200,10 @@
 
     showScreen(name) {
       this.screen = name;
+      if (name !== "gameplay") {
+        this.dragState = null;
+        this.canvas.style.cursor = "default";
+      }
       const allScreens = [
         this.el.screenMenu,
         this.el.screenLevels,
