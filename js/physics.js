@@ -342,10 +342,8 @@
         break;
       }
 
-      if (hitTarget) {
-        alignedCount += 1;
-        if (bounces > maxBounces) maxBounces = bounces;
-      }
+      if (hitTarget) alignedCount += 1;
+      if (bounces > maxBounces) maxBounces = bounces;
 
       beams.push({
         index: bIdx,
