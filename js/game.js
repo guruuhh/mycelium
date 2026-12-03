@@ -398,13 +398,19 @@
         if (this.dragState) {
           this.dragState = null;
           this.canvas.style.cursor = "default";
-          try {
-            if (e && e.pointerId !== undefined) this.canvas.releasePointerCapture(e.pointerId);
-          } catch (_) {}
+          if (
+            e &&
+            e.type !== "lostpointercapture" &&
+            e.pointerId !== undefined &&
+            this.canvas.hasPointerCapture(e.pointerId)
+          ) {
+            this.canvas.releasePointerCapture(e.pointerId);
+          }
         }
       };
       this.canvas.addEventListener("pointerup", endDrag);
       this.canvas.addEventListener("pointercancel", endDrag);
+      this.canvas.addEventListener("lostpointercapture", endDrag);
 
       this.canvas.addEventListener(
         "wheel",
