@@ -696,12 +696,13 @@
       const hitUs = trace
         ? trace.beams.filter((b) => b.hitTarget).map((b) => b.targetU)
         : [];
+      const litSlots = new Set(hitUs.map((u) => Math.min(total - 1, Math.floor(u * total))));
 
       for (let i = 0; i < total; i++) {
         const slotU = (i + 0.5) / total;
         const rx = geom.front.ax + (geom.front.bx - geom.front.ax) * slotU;
         const ry = geom.front.ay + (geom.front.by - geom.front.ay) * slotU;
-        const lit = i < aligned;
+        const lit = litSlots.has(i);
 
         ctx.fillStyle = lit ? "#38f99a" : "rgba(15, 36, 58, 0.9)";
         ctx.strokeStyle = lit ? "#ffffff" : "rgba(0, 245, 212, 0.45)";
