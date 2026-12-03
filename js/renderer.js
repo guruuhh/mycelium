@@ -74,9 +74,9 @@
     }
 
     spawnBurst(x, y, color, count = 12, speed = 90) {
-      if (this.burstParticles.length > 260) return;
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spawnCount = Math.min(count, Math.max(0, 260 - this.burstParticles.length));
+      for (let i = 0; i < spawnCount; i++) {
+        const ang = (Math.PI * 2 * i) / spawnCount + (Math.random() - 0.5) * 0.4;
         const spd = speed * (0.45 + Math.random() * 0.75);
         this.burstParticles.push({
           x,
